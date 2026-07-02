@@ -1,0 +1,8 @@
+
+$bill = PSUBilling()
+$bill->create(IBilling)
+
+
+$certificate = new Certificate($path) //throw if path is not exist
+$certificate->path(); retutn path
+$certificate->certificate(); return certificate content

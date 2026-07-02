@@ -1,0 +1,22 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class {{ class }} extends Model
+{
+    use HasFactory;
+
+    //public $timestamps = false;
+    //protected $table = 'user_verification';
+    //protected $primaryKey = 'verification_token';
+    //protected $keyType = 'string';
+    //public $incrementing = false;
+
+    protected $fillable = []; 
+    
+}

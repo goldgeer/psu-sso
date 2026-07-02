@@ -1,0 +1,153 @@
+services:
+
+  xxxx-laravel:
+    image: php:7411xProdv1
+    restart: unless-stopped
+    user: ${UID}:${GID}
+    volumes:
+      - ${WORKSPACE}:/var/www/html
+      - ./extras/apache/https-forwarded.conf:/etc/apache2/conf-enabled/https-forwarded.conf:ro
+      - ./extras/apache/000-default.conf:/etc/apache2/sites-available/000-default.conf
+      - ./extras/php/extras.ini:/usr/local/etc/php/conf.d/extras.ini
+      - ./extras/supervisors/LaravelQueue.conf:/etc/supervisor/conf.d/LaravelQueue.conf
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${TENANT}.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.${TENANT}.entrypoints=web"
+      - "traefik.http.routers.${TENANT}.priority=1"
+      - "traefik.http.services.${TENANT}.loadbalancer.server.port=80"
+    networks:
+      - tenent
+
+  xxxx-scaner:
+    image: nginx:1.25-alpine
+    volumes:
+      - ./html:/usr/share/nginx/html
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${TENANT}-scaner.rule=Header(`X-Client`,`SCANER`) && Host(`${DOMAIN}`)"
+      - "traefik.http.routers.${TENANT}-scaner.entrypoints=web"
+      - "traefik.http.routers.${TENANT}-scaner.priority=100"
+      - "traefik.http.services.${TENANT}-scaner.loadbalancer.server.port=80"
+    networks:
+      - tenent
+
+  # Queue Worker
+  xxxx-queue:
+    image: php:7.4.11-cli-prod
+    restart: unless-stopped
+    user: "${UID}:${GID}"
+    working_dir: /var/www/html
+    command: >
+      php artisan queue:work
+      --sleep=3
+      --tries=3
+      --timeout=90
+      --max-jobs=1000
+      --max-time=3600
+    volumes:
+      - ${WORKSPACE}:/var/www/html
+      - ./extras/php/extras.ini:/usr/local/etc/php/conf.d/extras.ini
+      - ./extras/php/security.ini:/usr/local/etc/php/conf.d/security.ini
+    environment:
+      APP_ENV: production
+    networks:
+      - tenent
+
+  # Scheduler Worker
+  xxxx-scheduler:
+    image: php:7.4.11-cli-prod
+    restart: unless-stopped
+    user: "${UID}:${GID}"
+    working_dir: /var/www/html
+    command: php artisan schedule:work
+    volumes:
+      - ${WORKSPACE}:/var/www/html
+      - ./extras/php/extras.ini:/usr/local/etc/php/conf.d/extras.ini
+      - ./extras/php/security.ini:/usr/local/etc/php/conf.d/security.ini
+    environment:
+      APP_ENV: production
+    networks:
+      - tenent
+
+  # Micro Controller Listener
+  xxxx-micro-controller:
+    image: php:7.4.11-cli-prod
+    restart: unless-stopped
+    user: "${UID}:${GID}"
+    working_dir: /var/www/html
+    command: php artisan micro-controller:listen
+    volumes:
+      - ${WORKSPACE}:/var/www/html
+      - ./extras/php/extras.ini:/usr/local/etc/php/conf.d/extras.ini
+      - ./extras/php/security.ini:/usr/local/etc/php/conf.d/security.ini
+    environment:
+      APP_ENV: production
+    networks:
+      - tenent
+
+  # WebSocket Server
+  xxxx-websocket:
+    image: php:7.4.11-cli-prod
+    restart: unless-stopped
+    user: "${UID}:${GID}"
+    working_dir: /var/www/html
+    command: php artisan websocket:serve
+    volumes:
+      - ${WORKSPACE}:/var/www/html
+      - ./extras/php/extras.ini:/usr/local/etc/php/conf.d/extras.ini
+      - ./extras/php/security.ini:/usr/local/etc/php/conf.d/security.ini
+    environment:
+      APP_ENV: production
+    # labels:
+    #   - "traefik.enable=true"
+
+    #   # websocket route
+    #   - "traefik.http.routers.${TENANT}-ws.rule=Host(`${DOMAIN}`) && PathPrefix(`/app`)"
+    #   - "traefik.http.routers.${TENANT}-ws.entrypoints=web"
+    #   - "traefik.http.routers.${TENANT}-ws.priority=200"
+
+    #   # websocket internal port
+    #   - "traefik.http.services.${TENANT}-ws.loadbalancer.server.port=6001"
+    networks:
+      - tenent
+  # MQTT Server
+  xxxx-emqx:
+    image: emqx:5.8.8
+    restart: unless-stopped
+
+    environment:
+      - EMQX_DASHBOARD__DEFAULT_USERNAME=admin
+      - EMQX_DASHBOARD__DEFAULT_PASSWORD=1q2w3e4r
+
+    ports:
+      - "1883:1883"      # MQTT TCP
+    #   - "8083:8083"      # MQTT over WebSocket
+    #   - "18083:18083"    # EMQX Dashboard
+
+    volumes:
+      - emqx-data:/opt/emqx/data
+      - emqx-log:/opt/emqx/log
+
+    labels:
+      - "traefik.enable=true"
+
+      # Dashboard
+      - "traefik.http.routers.${TENANT}-emqx-dashboard.rule=Host(`${DOMAIN}-mqtt`)"
+      - "traefik.http.routers.${TENANT}-emqx-dashboard.entrypoints=web"
+      - "traefik.http.services.${TENANT}-emqx-dashboard.loadbalancer.server.port=18083"
+
+      # MQTT WebSocket
+    #   - "traefik.http.routers.${TENANT}-mqtt-ws.rule=Host(`mqtt.${DOMAIN}`) && PathPrefix(`/mqtt`)"
+    #   - "traefik.http.routers.${TENANT}-mqtt-ws.entrypoints=web"
+    #   - "traefik.http.services.${TENANT}-mqtt-ws.loadbalancer.server.port=8083"
+
+    networks:
+      - tenent      
+
+networks:
+  tenent:
+    external: true
+volumes:
+  emqx-data:
+  emqx-log:

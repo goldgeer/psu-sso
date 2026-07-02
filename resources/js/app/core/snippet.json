@@ -1,0 +1,172 @@
+{
+	"Vue New Page with x-container": {
+	  "prefix": "vpage",
+	  "body": [
+		"<template>",
+		"  <x-container v-slot=\"{ route }\">",
+		"    $0",
+		"  </x-container>",
+		"</template>",
+		"",
+		"<script setup>",
+		"",
+		"</script>",
+		"",
+		"<style>",
+		"",
+		"</style>"
+	  ],
+	  "description": "Vue new page with x-container slot"
+	},
+	"Vue Collection Card": {
+		"prefix": "vCollection",
+		"body": [
+		  "<collection",
+		  "  justify=\"center\"",
+		  "  cols=\"12\"",
+		  "  md=\"3\"",
+		  "  :item=\"${1:items}\"",
+		  "  v-slot=\"{ item }\"",
+		  ">",
+		  "  <v-card>",
+		  "    <v-card-text>",
+		  "      {{ item }}",
+		  "    </v-card-text>",
+		  "  </v-card>",
+		  "</collection>"
+		],
+		"description": "Vuetify collection with card slot"
+	  },
+	  "Vue Confirm Delete Action": {
+		"prefix": "vConfirmAction",
+		"body": [
+		  "<success-decorator",
+		  "  width=\"500\"",
+		  "  @success=\"boot()\"",
+		  "  v-slot=\"{ success, errors }\"",
+		  ">",
+		  "  <rpc",
+		  "    @success=\"success\"",
+		  "    @errors=\"errors\"",
+		  "    endpoint=\"${1:XXXXXXXXXXXXX}\"",
+		  "    :item=\"{ id: item.id }\"",
+		  "    v-slot=\"{ props }\"",
+		  "  >",
+		  "    <confirm-decorator",
+		  "      width=\"500\"",
+		  "      :binding=\"props\"",
+		  "      title=\"${2:XXXXXXXXXXXX}\"",
+		  "      v-slot=\"{ props }\"",
+		  "    >",
+		  "      <delete-btn class=\"mx-1\" v-bind=\"props\">${0:ลบ}</delete-btn>",
+		  "    </confirm-decorator>",
+		  "  </rpc>",
+		  "</success-decorator>"
+		],
+		"description": "Confirm delete action with success + rpc decorator"
+	  },
+	  "Vue Success Decorator with Save": {
+		"prefix": "vSuccessDecorator",
+		"body": [
+		  "<success-decorator",
+		  "  width=\"500\"",
+		  "  @success=\"",
+		  "    () => {",
+		  "      boot();",
+		  "      close();",
+		  "    }",
+		  "  \"",
+		  "  v-slot=\"{ success }\"",
+		  ">",
+		  "  <rpfc",
+		  "    :disabled=\"!formState\"",
+		  "    @success=\"success\"",
+		  "    @errors=\"setError\"",
+		  "    endpoint=\"${1:XXXXXXXXXXXXX}\"",
+		  "    :item=\"${2:formData}\"",
+		  "    v-slot=\"{ props }\"",
+		  "  >",
+		  "    <save-btn v-bind=\"props\">${0:บันทึก}</save-btn>",
+		  "    <close-btn @click=\"close()\">ปิด</close-btn>",
+		  "  </rpfc>",
+		  "</success-decorator>"
+		],
+		"description": "Success decorator with save & close actions"
+	  },
+	  "Vue App Dialog Form (Focus Title)": {
+		"prefix": "vDialog",
+		"body": [
+		  "<app-dialog width=\"1100\">",
+		  "  <template #activator=\"{ props }\">",
+		  "    <open-btn v-bind=\"props\">${1:เพิ่ม}</open-btn>",
+		  "  </template>",
+		  "",
+		  "  <template #default=\"{ close }\">",
+		  "    <Form title=\"${0:XXXXXXXXXX}\">",
+		  "      <template #card-actions=\"{ item: formData, setError, formState }\">",
+		  "        <v-spacer></v-spacer>",
+		  "        ${2:XXXXXXXXXXXXXXXXXX}",
+		  "      </template>",
+		  "    </Form>",
+		  "  </template>",
+		  "</app-dialog>"
+		],
+		"description": "App dialog with form (cursor focused on Form title)"
+	  },
+	  "Vue API Card Paginate": {
+		"prefix": "vApiCardPaginate",
+		"body": [
+		  "<api-card-paginate datasource=\"${1:XXXXXXXXXXX}\" title=\"${0:XXXXXXXXXXXXXXXXXX}\">",
+		  "  <template #title-actions=\"{ reload: boot }\">",
+		  "    ${2:XXXXXXXXXXXXXXXXXX}",
+		  "  </template>",
+		  "",
+		  "  <template #default=\"{ item: items = [], reload: boot }\">",
+		  "    <v-data-table",
+		  "      :items=\"items\"",
+		  "      :items-perpage=\"-1\"",
+		  "      :headers=\"headers\"",
+		  "    >",
+		  "      <template #bottom></template>",
+		  "      <template #item.actions=\"{ item }\">",
+		  "        ${3}",
+		  "      </template>",
+		  "    </v-data-table>",
+		  "  </template>",
+		  "</api-card-paginate>"
+		],
+		"description": "API card paginate with v-data-table"
+	  },
+	  "Vue API Wraper (Focus Model)": {
+		"prefix": "vApiWraper",
+		"body": [
+		  "<api-wraper",
+		  "  datasource=\"${1:XXXXXX}\"",
+		  "  :params=\"{",
+		  "    id: route.params.id,",
+		  "    load: [],",
+		  "  }\"",
+		  "  v-slot=\"{ item: ${0:model} = {}, reload: boot }\"",
+		  ">",
+		  "",
+		  "</api-wraper>"
+		],
+		"description": "API wraper with slot focus on model binding"
+	  },
+	  "Vue API Card No Loading": {
+		"prefix": "vApiCardNoLoading",
+		"body": [
+		  "<api-card-no-loading",
+		  "  title=\"${1:XXXXX}\"",
+		  "  datasource=\"${2:XXXXX}\"",
+		  "  :params=\"{ id: route.params.id, load: ['center'] }\"",
+		  ">",
+		  "  <template #default=\"{ item: ${0:items} = [], reload: boot }\">",
+		  "",
+		  "  </template>",
+		  "</api-card-no-loading>"
+		],
+		"description": "API card no loading (focus on slot item binding)"
+	  }
+  }
+  

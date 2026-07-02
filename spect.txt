@@ -1,0 +1,559 @@
+ทัศนศึกษาา  เด็กบังคับ + staff Option
+Sci park 120
+PSU Musium  un limit
+
+
+
+
+
+Domain
+    Center
+    Partner
+Role
+    CenterDomain
+        center-admin
+    PartnerDomain
+        partner-admin
+    
+
+
+<api-card-paginate datasource="------" title="ผู้ใช้">
+  <template #title-actions="{ reload: boot }"> </template>
+  <template #default="{ item: items = [], reload: boot }">
+    <v-data-table :items="items" :items-perpage="-1" :headers="headers">
+      <template #item.actions="{ item }"> </template>
+      <template #bottom></template>
+    </v-data-table>
+  </template>
+</api-card-paginate>
+
+// Dialog 
+
+<app-dialog width="1100">
+  <template #activator="{ props }">
+    <open-btn v-bind="props">เพิ่ม</open-btn>
+  </template>
+  <template #default="{ close }">
+    <UserForm title="ผู้ใช้">
+      <template #card-actions="{ item: formData, setError, formState }">
+        <v-spacer></v-spacer>
+        
+      </template>
+    </UserForm>
+  </template>
+</app-dialog>
+
+// success
+
+    <success-decorator
+      width="500"
+      @success="
+        () => {
+          boot();
+          close();
+        }
+      "
+      v-slot="{ success }"
+    >
+      <rpfc
+        :disabled="!formState"
+        @success="success"
+        @errors="setError"
+        endpoint="api/v1/center/commands/auth/center-admin/user/create"
+        :item="formData"
+        v-slot="{ props }"
+      >
+        <save-btn v-bind="props">บันทึก</save-btn>
+        <close-btn @click="close()">ปิด</close-btn>
+      </rpfc>
+    </success-decorator>
+
+//Confirm 
+
+<success-decorator width="500" @success="boot()" v-slot="{ success, errors }">
+              <rpc
+                @success="success"
+                @errors="errors"
+                endpoint="api/v1/center/commands/auth/center-admin/user/delete"
+                :item="{ id: item.id }"
+                v-slot="{ props }"
+              >
+                <confirm-decorator width="1100"
+                  :binding="props"
+                  title="ลบผู้ใช้"
+                  v-slot="{ props }"
+                >
+                  <delete-btn class="mx-1" v-bind="props">ลบ</delete-btn>
+                </confirm-decorator>
+              </rpc>
+            </success-decorator>
+
+<?php
+
+namespace App\Domains\Center\Services\User\Center\Usecase;
+
+use App\Core\v5\Contract\Features\ICreatorFeature;
+use App\Core\v5\Util\Usecase\SmartUsecase;
+
+class CreateCenterUsecase extends SmartUsecase
+{
+    protected ICreatorFeature $repository;
+    protected array $fields;
+    public function __construct(ICreatorFeature $repository, array $fields = [])
+    {
+        $this->repository = $repository;
+        $this->fields = $fields;
+    }
+
+    protected  function factories(): array
+    {
+        return [
+            
+        ];
+    }
+}  
+
+
+
+use App\Core\v5\Contract\Features\ICreatorFeature;
+use App\Core\v5\Contract\Features\IdentifyFeature;
+use App\Core\v5\Util\Usecase\SmartUsecase;
+
+class UpdateCampUsecase extends SmartUsecase
+{
+    protected IdentifyFeature $repository;
+    protected array $fields;
+    public function __construct(IdentifyFeature $repository, array $fields = [])
+    {
+        $this->repository = $repository;
+        $this->fields = $fields;
+    }
+
+    protected  function factories(): array
+    {
+        return [];
+    }
+}
+
+
+
+// Participant 
+
+edu_level
+gender
+person_id
+major
+phone
+email
+line_id 
+checkin,
+checkout
+shirt_size
+existing_condition  //โรคประจำตัว/ข้อจำกัด
+emergency_contact   //"เบอร์ติดต่อกรณีฉุกเฉิน"
+food
+
+
+
+
+
+ข้อมูลอาหาร	
+" อาหารปกติ/เจ/มังฯ/ฮาลาล"
+แพ้อาหาร(โปรดระบุ)
+
+ข้อมูลการเดินทาง(voyages)
+"การเดินทางโดย
+เครื่องบิน/รถบัส/รถตู้/อื่นๆ"
+
+ทะเบียนรถที่จขอจอดในคณะฯ
+
+เครื่องบิน
+วันเดินทางไป	flight ขามา	"เวลา
+ขึ้นเครื่อง"	"เวลาถึง
+สนามบิน"	"เวลาไปรับ
+สนามบิน"
+
+
+
+
+want 
+  participantTypeEvent->where(participant_type_id == xx )
+        participantEvents
+
+
+participant_type_id event_group_id    execpt []     => participant_type_event
+
+
+
+addParticipant(participant,event)=> participantEvent
+
+
+
+
+
+
+
+
+
+
+$participant->participantType->participantTypeEvents()->id()
+
+
+
+
+new SmartFactoryProcess(
+                fn(SmartProvider $context) => $context->read('id'),
+                fn(SmartProvider $context) => [
+                    ...$this->rules,
+                    new SmartFactoryProcess(
+                      fn(Participant $participant)
+                    )
+                    new AddParticipantEventFactory($context->read('id')->participantType->participantTypeEvents()->id($context->attribute('participant_type_event_id'))),
+                    fn(ParticipantEvent $participantEvent) => $participantEvent->participant->campCenter,
+                    new CampCenterTotalPriceSummaryFactory
+                ],
+            )
+
+count 
+
+
+
+new ContextProcess($context,[
+
+])
+
+
+new VoidSmartFactoryProcess(
+  fn(Participant $participant)=> $participant->participantType->participantTypeEvents()->id($context->attribute('participant_type_event_id')),
+  
+)
+
+
+
+
+
+SmartFactory(
+  fn(SmartProvider $context)=> $context->addContext('participantTypeEvent' , $context->read('id')->participantType->participantTypeEvents()->id())
+)
+
+
+SmartContextBuilder(
+  fn(SmartProvider $context) => $context->read('id')
+)
+
+
+ContextBuilder(
+  fn($context)=> [
+    'participantTypeEvent'=> $context->rea
+  ]
+)
+
+
+
+
+
+
+
+<?php
+
+namespace App\Domains\Center\Http\Controllers\v5\Queries\Camp;
+
+use App\Core\v5\Lib\Process\Plugins\Query\OptionQueryBuilder;
+use App\Core\v5\Lib\Process\SmartProcessPipeline;
+use App\Core\v5\Util\Response\ResponseTransformer;
+use App\Domains\Center\Models\XModelNameX;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class ListXModelNameXController extends Controller
+{
+    public function __invoke(Request $request)
+    {
+        $query = (new SmartProcessPipeline([
+            new OptionQueryBuilder($request->only(['status']))
+        ]))->process(XModelNameX::query());
+        return new ResponseTransformer($query->get());
+    }
+}
+
+
+
+
+<?php
+
+namespace 
+
+use App\Core\v5\Lib\Process\Plugins\Query\OptionQueryBuilder;
+use App\Core\v5\Lib\Process\SmartProcessPipeline;
+use App\Core\v5\Util\Response\ResponseTransformer;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\IDRequest;
+
+class XXXXXXXXX extends Controller
+{
+    public function __invoke(IDRequest $request)
+    {
+        $query = (new SmartProcessPipeline([
+            new OptionQueryBuilder($request->only(['status']))
+        ]))->process(XModelNameX::query());
+        return new ResponseTransformer($query->id($request->id));
+    }
+}
+
+
+
+
+
+<?php
+
+namespace ;
+
+use App\Core\v5\Contract\Features\IdentifyFeature;
+use App\Core\v5\Lib\Process\Plugins\Arrays\DependencyBuilder;
+use App\Core\v5\Lib\Process\Plugins\Arrays\ToArrayProcess;
+use App\Core\v5\Lib\Process\Plugins\DateTime\TimeZoneConverterMultipleProcess;
+use App\Core\v5\Lib\Process\Plugins\DateTime\TimeZoneConverterProcess;
+use App\Core\v5\Lib\Process\Plugins\Model\MorphManyCreateProcess;
+use App\Core\v5\Lib\Process\Plugins\Util\DDProcess;
+use App\Core\v5\Lib\Process\Plugins\Util\SmartFactoryProcess;
+use App\Core\v5\Lib\Process\Plugins\Util\ValidateProcess;
+use App\Core\v5\Util\DTO\SmartContext;
+use App\Core\v5\Util\Usecase\SmartUsecase;
+
+class BaseUsecase extends SmartUsecase
+{
+    protected IdentifyFeature $repository;
+    protected array $fields;
+    protected array $rules;
+    public function __construct(
+        IdentifyFeature $repository,
+        array $rules = [],
+        array $fields = [
+            'name',
+        ]
+    ) {
+        $this->repository = $repository;
+        $this->fields = $fields;
+        $this->rules = $rules;
+    }
+
+    protected function factories(): array
+    {
+        return [
+            new ToArrayProcess,
+            new ValidateProcess([
+                'id' => 'required',
+            ]),
+            new DependencyBuilder([
+                'id' => $this->repository
+            ]),
+            new SmartFactoryProcess(
+                fn(SmartContext $factoryContext) => $factoryContext->read('id'),
+                fn(SmartContext $factoryContext) => [
+                    ...$this->rules,
+                ],
+            )
+        ];
+    }
+}
+
+
+
+
+
+
+
+i want to make control display vue component
+
+<ControlDisplay :item="object">
+    <display-rule :rules=[
+      (item)=> item.status == 200 , //item = item from parent
+      (item)=> item.type == 'A'
+    ]>
+    Display on condition
+    </display-rule>
+
+    <display-rule :rules=[
+      (item)=> item.status == 300 , //item = item from parent
+      (item)=> item.type == 'B'
+    ]>
+    Display on condition
+    </display-rule>
+    <template #else>
+      Default condition
+    </template>
+</ControlDisplay>
+
+
+
+
+<compute :item=campCenter :actions={
+  'deleteAction' : [
+    (campCenter)=> campCenter.Camp.status == 100,
+    (campCenter)=> campCenter.status == 100,
+  ],
+   'updateAction' : [
+    (campCenter)=> campCenter.Camp.status == 200,
+    (campCenter)=> campCenter.status == 200,
+  ],
+} v-slot={perform}>
+
+//perform.deleteAction = result of compute deleteAction
+<v-row>
+  <v-col v-for="1000 loop">
+      <v-btn v-if="perform.deleteAction">Delete</v-btn>
+  </v-col>
+</v-row>
+
+</compute>
+
+
+make laravel command that do
+1. php artisan migrete:fresh
+2. php artisan passport:install
+3. php artisan storage:link,
+4. php artisan db:seed
+
+
+
+
+<?php
+
+namespace ; //focus here
+
+
+class //focus 2
+{
+
+    protected $model;
+    protected array $attributes;
+
+    public function __construct( $model, array $attributes)
+    {
+        $this->model = $model;
+        $this->attributes = $attributes;
+    }
+
+    public function process($context)
+    {
+        return ;
+    }
+}
+
+
+
+
+
+//Agregate Builder
+SmartComtextBuilder(
+  fn(SmartContext $smartContext)=> $smartContext->read('id'),
+  [
+
+  ]
+)
+
+
+SmartChainBuilder([
+  'CampCenter' => (SmartProvider $martProvider)=> $SmartProvider->read('id')->camp->participantTypes()->id($SmartProvider->attribute('participant_type_id'))
+])
+
+
+
+
+
+SmartChainBuilder([
+  'CampCenter' => (SmartProvider $martProvider)=> $SmartProvider->read('id')->camp->participantTypes()->id($SmartProvider->attribute('participant_type_id'))
+])
+
+
+AggregationBuilder(
+  fn(SmartContext $smartContext)=> $smartContext->read('id'),
+  [
+
+  ]
+)
+
+
+
+
+
+
+participant_type_events_participant_type_id_foreign
+
+
+database_name : dpst_camp_regist
+username: dpsdadm
+password : $c!@camp40x*!&
+
+
+
+'id,
+'title,
+'first_name,
+'last_name,
+'graduate_name_thai,
+'username,
+'position,
+'department,
+'unit,
+'unit_id,
+'sect_id,
+'dept_id,
+'fac_id,
+'academic_thai,
+'academic_eng,
+
+
+
+
+<?php
+
+namespace ${1};
+
+use App\Core\v5\Util\Response\ResponseTransformer;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class ${2} extends Controller
+{
+    public function __invoke(Request $request)
+    {
+        $usecase = new ${3}(new ${4}());
+        return new ResponseTransformer($usecase->process($request));
+    }
+}
+
+
+
+
+
+write html admin template for prototype  color and icon
+by use  "#033449" as  main color and use mdi-icon as icon 
+by admin page must has
+button:
+	แก้ใข
+  บันทึก
+  ปิด
+  เพิ่ม
+  นำเข้า
+  เลือก
+  ลบ
+  อัปเดตโปรไฟล์
+  เปลี่ยนรหัสผ่าน
+menu:
+  จัดการผู้ใช้
+  จัดการศูนย์
+  จัดการค่าย
+  จักการการเงิน
+  เข้าร่วมค่าย
+
+
+
+
+
+
+  camp_event_id
+  participant_type_id
+
+
+
