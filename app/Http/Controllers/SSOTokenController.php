@@ -27,7 +27,7 @@ class SSOTokenController extends Controller
                 'form_params' => $request->toArray()
             ]
         );
-        throw_unless($tokenResponse->getStatusCode() != 200, new Exception("Invalid response status"));
+        throw_unless($tokenResponse->getStatusCode() == 200, new Exception("Invalid response status"));
 
         $token = json_decode((string) $tokenResponse->getBody(), true);
         $userResponse = $this->http->get('https://psusso.psu.ac.th/application/o/userinfo/', [
